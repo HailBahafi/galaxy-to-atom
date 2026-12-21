@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#04050a">
+<title>من المجرة إلى الذرة</title>
+<meta name="description" content="رحلة واحدة بلا قطع من مجرة كاملة إلى ذرة في طرف إصبع في الرياض. مرسومة كلها بالكود. One continuous zoom from a galaxy to an atom.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="من المجرة إلى الذرة | From Galaxy to Atom">
+<meta property="og:description" content="رحلة واحدة بلا قطع من مجرة كاملة إلى ذرة في طرف إصبع في الرياض. مرسومة كلها بالكود. One continuous zoom from a galaxy to an atom.">
+<meta property="og:url" content="__SITE__/">
+<meta property="og:image" content="__SITE__/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2304050a'/%3E%3Cg fill='none' stroke='%23eccb8c' stroke-width='1.6'%3E%3Cellipse cx='16' cy='16' rx='12' ry='4.6' transform='rotate(30 16 16)'/%3E%3Cellipse cx='16' cy='16' rx='12' ry='4.6' transform='rotate(-30 16 16)'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2.8' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#f3eee4;--dim:rgba(243,238,228,.62);--line:rgba(243,238,228,.2);--gold:#eccb8c;--f:"Segoe UI Variable Display","Segoe UI","SF Arabic","Geeza Pro","Noto Sans Arabic","Noto Kufi Arabic",Tahoma,sans-serif;--pad:max(22px,env(safe-area-inset-left))}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#04050a;color:var(--ink);font-family:var(--f);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+canvas:active{cursor:grabbing}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+.hud{position:fixed;inset:0;pointer-events:none;transition:opacity .8s;text-shadow:0 1px 14px rgba(0,0,0,.65)}
+.hud>*{position:absolute}
+.off .hud{opacity:0}.off .hud *{pointer-events:none!important}
+#scrim{inset:0;background:linear-gradient(to bottom,rgba(3,4,9,.5),transparent 110px),radial-gradient(ellipse 62% 58% at 100% 100%,rgba(3,4,9,.74),rgba(3,4,9,.4) 48%,transparent),radial-gradient(ellipse 30% 40% at 0 100%,rgba(3,4,9,.6),transparent);transition:opacity .8s}
+[dir=ltr] #scrim{transform:scaleX(-1)}
+.hud:has(#cap.h) #scrim{opacity:.45}
+/* النص */
+#cap{inset-inline-start:calc(var(--pad) + 14px);bottom:max(40px,env(safe-area-inset-bottom));width:min(430px,calc(100vw - 230px));transition:opacity .55s,transform .8s cubic-bezier(.2,.7,.2,1)}
+#cap.h{opacity:0;transform:translateY(14px)}
+#cap h2{font-weight:600;font-size:clamp(28px,4.1vw,54px);line-height:1.25;margin-bottom:8px}
+#cap p{font-size:clamp(15px,1.25vw,18px);line-height:1.8;color:rgba(243,238,228,.86);text-wrap:pretty}
+/* المقياس */
+#scale{inset-inline-end:calc(var(--pad) + 64px);bottom:max(44px,env(safe-area-inset-bottom));text-align:left}[dir=ltr] #scale{text-align:right}@media(min-width:761px){[dir=ltr] #scale{inset-inline-end:calc(var(--pad) + 96px)}}#rule button span{text-shadow:0 0 6px rgba(3,4,9,.95),0 0 2px rgba(3,4,9,.9)}
+#scale small{display:block;font-size:13px;color:var(--dim);margin-bottom:2px}
+#num{font-size:clamp(24px,2.5vw,36px);font-weight:300;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap}
+#num b{font-weight:600}
+#exp{font-size:17px;font-weight:500;color:var(--gold);direction:ltr;font-variant-numeric:tabular-nums;line-height:1.3}#exp sup{font-size:.78em;line-height:0;vertical-align:.45em;margin-inline-start:1px}
+/* المسطرة */
+#rule{inset-inline-end:var(--pad);top:88px;bottom:max(46px,env(safe-area-inset-bottom));width:34px;pointer-events:auto}
+#rule .ax{position:absolute;inset-inline-end:6px;top:0;bottom:0;width:1px;background:linear-gradient(transparent,var(--line) 4%,var(--line) 96%,transparent)}
+#rule .pt{position:absolute;inset-inline-end:3px;width:7px;height:7px;border-radius:50%;background:var(--gold);transform:translateY(-50%);box-shadow:0 0 14px 3px rgba(236,203,140,.55)}
+#rule button{position:absolute;inset-inline-end:-6px;height:26px;padding:0 6px;display:flex;align-items:center;gap:9px;flex-direction:row-reverse;transform:translateY(-50%);font-size:13px;color:var(--dim);white-space:nowrap;transition:color .25s}
+#rule button i{width:13px;height:1px;background:currentColor;transition:width .25s}
+#rule button span{opacity:0;transform:translateX(-6px);transition:.3s}
+#rule:hover button span,#rule:focus-within button span,#rule button.on span{opacity:1;transform:none}
+#rule button:hover,#rule button.on{color:var(--ink)}#rule button.on i{width:19px}
+/* الأدوات */
+#bar{top:max(20px,env(safe-area-inset-top));inset-inline-end:var(--pad);inset-inline-start:calc(var(--pad) + 14px);display:flex;justify-content:space-between;align-items:center;gap:16px}
+#bar h1{font-size:15px;font-weight:600}
+.tools{display:flex;align-items:center;gap:6px;pointer-events:auto}
+.tools button{height:40px;min-width:40px;border-radius:20px;display:grid;place-items:center;padding:0 10px;color:var(--ink);transition:background .2s;font-size:14px}
+.tools button:hover{background:rgba(243,238,228,.12)}
+.tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#auto{background:var(--ink);color:#0b0c12;padding:0 18px;font-weight:600;text-shadow:none;white-space:nowrap}
+#auto:hover{background:#fff}
+.time{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--dim);padding:0 8px;white-space:nowrap}
+.time output{min-width:38px;font-variant-numeric:tabular-nums;color:var(--ink);direction:ltr;text-align:center}
+input[type=range]{appearance:none;-webkit-appearance:none;width:104px;height:24px;background:none;cursor:pointer;direction:ltr}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--line);border-radius:2px}
+input[type=range]::-moz-range-track{height:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--ink);margin-top:-6px}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--ink)}
+.tools .lang{font-weight:600}#intro .lang{position:absolute;top:max(22px,env(safe-area-inset-top));inset-inline-end:clamp(20px,4vw,56px);height:44px;padding:0 20px;border-radius:22px;border:1px solid var(--line);font-size:15px;font-weight:600}#intro .lang:hover{border-color:var(--ink)}
+@media(min-width:761px){#ct{white-space:nowrap}[dir=rtl] #cap{direction:rtl}}
+/* تسميات في المشهد */
+#labs span{position:absolute;left:0;top:0;font-size:13px;white-space:nowrap;color:var(--ink);will-change:transform;opacity:0}
+#labs span::before{content:"";position:absolute;right:50%;top:-15px;width:1px;height:11px;background:var(--dim)}
+#labs span.me::before{right:calc(50% - 13px);top:-34px;width:26px;height:26px;border-radius:50%;background:none;border:1px solid var(--gold);animation:p 2.4s infinite ease-out}
+@keyframes p{0%{transform:scale(.35);opacity:1}100%{transform:scale(1.35);opacity:0}}
+#hint{left:50%;top:50%;transform:translate(-50%,90px);padding:11px 22px;border-radius:24px;background:rgba(8,9,15,.72);font-size:16px;white-space:nowrap;opacity:0;transition:opacity .7s;text-shadow:none}#hint.in{opacity:1}
+/* البداية */
+#intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 clamp(24px,7vw,110px) clamp(40px,10vh,110px);background:linear-gradient(to top,rgba(4,5,10,.8),rgba(4,5,10,.18) 46%,transparent 70%);transition:opacity 1.1s;z-index:5}
+#intro.go{opacity:0;pointer-events:none}
+#intro h1{font-size:clamp(42px,8vw,108px);font-weight:700;line-height:1.22;text-wrap:balance}
+#intro p{font-size:clamp(16px,1.5vw,21px);line-height:1.85;color:rgba(243,238,228,.86);max-width:34em;margin:14px 0 30px}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;min-height:54px}
+.row button{height:54px;border-radius:27px;padding:0 30px;font-size:18px;font-weight:600;transition:.2s}
+#go{background:var(--ink);color:#0b0c12}#go:hover{background:#fff}
+#free{border:1px solid var(--line)}#free:hover{border-color:var(--ink)}
+#load{width:min(340px,70vw);font-size:15px;color:var(--dim)}
+#load div{height:2px;background:var(--line);margin-top:12px}#load i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+[hidden]{display:none!important}
+#err{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:30px;font-size:19px;line-height:1.9;background:#04050a;z-index:9}.nogl #err{display:grid}
+@media(max-width:760px){:root{--pad:14px}#scrim{background:linear-gradient(to bottom,rgba(3,4,9,.5),transparent 90px),linear-gradient(to top,rgba(3,4,9,.82),rgba(3,4,9,.5) 200px,transparent 330px)}
+ #cap{width:auto;inset-inline-start:18px;inset-inline-end:58px;bottom:112px}#cap h2{font-size:30px;margin-bottom:4px}#cap p{font-size:15px;line-height:1.7}
+ #scale{inset-inline-end:58px;inset-inline-start:18px;bottom:26px;display:flex;align-items:baseline;gap:10px}#scale small{display:none}#num{font-size:23px}
+ #rule{top:84px;bottom:30px}#rule button span{display:none}
+ #bar h1,.time span,#full{display:none}#hint{font-size:14px;padding:9px 16px}#bar{inset-inline-start:14px;justify-content:flex-end}.tools{gap:2px}.tools button{padding:0 8px}input[type=range]{width:74px}.time{gap:4px;padding:0 2px}#auto{padding:0 14px}
+ #intro{padding-bottom:max(44px,env(safe-area-inset-bottom))}.row button{padding:0 22px}}
+@media(max-height:480px){#cap p{display:none}#cap{bottom:20px}#rule{top:64px}}
+@media(prefers-reduced-motion:reduce){#labs span.me::before{animation:none}}
+</style>
+</head>
+<body class="off">
+<canvas id="gl" tabindex="0" data-a aria-label="مشهد ثلاثي الأبعاد: رحلة من المجرة إلى الذرة. استخدم السهمين للتكبير والتصغير."></canvas>
+<div class="hud" id="hud">
+ <div id="scrim"></div><div id="labs" aria-hidden="true" style="inset:0"></div>
+ <header id="bar"><h1 data-t>من المجرة إلى الذرة</h1>
+  <div class="tools">
+   <button id="auto" type="button" data-t>رحلة تلقائية</button>
+   <label class="time"><span data-t>سرعة الزمن</span><input id="spd" type="range" min="0" max="100" value="40" data-a aria-label="سرعة الزمن"><output id="spdv">1×</output></label>
+   <button class="lang" type="button">EN</button>
+   <button id="snd" type="button" data-a aria-label="كتم الصوت"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path id="wav" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button>
+   <button id="full" type="button" data-a aria-label="ملء الشاشة"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div></header>
+ <nav id="rule" data-a aria-label="مراحل الرحلة"><div class="ax"></div><div class="pt" id="pt"></div></nav>
+ <div id="scale"><small data-t>عرض المشهد</small><div id="num"></div><div id="exp"></div></div>
+ <div id="hint" hidden></div>
+ <section id="cap" class="h" aria-live="polite"><h2 id="ct"></h2><p id="cp"></p></section>
+</div>
+<div id="intro">
+ <button class="lang" type="button" data-long>English</button>
+ <h1 data-t>من المجرة إلى الذرة</h1>
+ <p data-t>لقطة واحدة بلا قطع. نبدأ من مجرة كاملة، وننزل إلى نواة ذرة كربون واحدة في طرف إصبع شخص يلوّح لك في الرياض.</p>
+ <div class="row"><div id="load"><span id="lt" data-t>نبني المجرة</span><div><i id="lb"></i></div></div>
+ <button id="go" type="button" data-t hidden>ابدأ الرحلة</button><button id="free" type="button" data-t hidden>أستكشف بنفسي</button></div>
+</div>
+<div id="err" data-t>هذه التجربة تحتاج متصفحًا يدعم WebGL2. جرّب آخر إصدار من Chrome أو Edge أو Safari.</div>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>
