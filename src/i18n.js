@@ -8,8 +8,9 @@ const EN={
  'هذه التجربة تحتاج متصفحًا يدعم WebGL2. جرّب آخر إصدار من Chrome أو Edge أو Safari.':'This experience needs a browser with WebGL2. Try the latest Chrome, Edge or Safari.',
  'تعذر تشغيل التجربة على هذا الجهاز. ':'This experience could not run on this device. ','جرّب تحديث المتصفح أو جهازًا آخر.':'Try updating your browser, or use another device.',
  'اسحب بإصبعك للأعلى للدخول، أو قرّب بإصبعين':'Swipe up to go in, or pinch to zoom','حرّك عجلة الفأرة للدخول، واسحب لتدور حول المشهد':'Scroll to go in, drag to look around',
+ 'لحظة، نجهّز المشهد التالي':'One moment, preparing the next scene',
  // التحميل
- 'نبني المجرة':'Building the galaxy','نجهّز الضوء':'Preparing the light','نوزّع النجوم':'Scattering the stars','نرسم الأرض':'Painting the Earth','نبني الرياض':'Building Riyadh','نزرع النخيل':'Planting the palm trees','ننحت الناس':'Sculpting the people','نفصّل الثوب':'Tailoring the thobe','نرسم خطوط البصمة':'Drawing the fingerprint','ننسج الشعيرات الدموية':'Weaving the capillaries','نلف خيوط DNA':'Coiling the DNA','نصل إلى النواة':'Reaching the nucleus','لمسات أخيرة':'Final touches',
+ 'نبني المجرة':'Building the galaxy','نجهّز الضوء':'Preparing the light','نوزّع النجوم':'Scattering the stars','نرسم الأرض':'Painting the Earth','نبني الرياض':'Building Riyadh','نزرع النخيل':'Planting the palm trees','ننحت الناس':'Sculpting the people','ننسج الشعيرات الدموية':'Weaving the capillaries','نلف خيوط DNA':'Coiling the DNA','نصل إلى النواة':'Reaching the nucleus','لمسات أخيرة':'Final touches',
  // المسطرة
  'المجرة':'Galaxy','النظام الشمسي':'Solar System','الأرض':'Earth','الرياض':'Riyadh','الشارع':'Street','اليد':'Hand','الدم':'Blood','الذرة':'Atom','النواة':'Nucleus',
  // المراحل

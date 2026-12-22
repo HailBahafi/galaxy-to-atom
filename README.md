@@ -44,9 +44,16 @@ node serve.mjs   # local preview at http://localhost:8123
 | File | Contents |
 |---|---|
 | `src/core.js` | Renderer, shaders shared by all scenes, bloom, depth of field |
-| `src/geo.js` | Shape building (signed distance fields to meshes) |
-| `src/space.js`, `src/earth.js` | Galaxy, solar system, Moon, Earth |
-| `src/city.js`, `src/people.js` | Riyadh, the street, people, the hand |
+| `src/jobs.js` | Web Workers that compute the heavy shapes and drawings while the page opens |
+| `src/math.js`, `src/geo.js` | Vectors, noise, and turning signed distance fields into meshes |
+| `src/space.js` | Galaxy, stars, solar system, Moon |
+| `src/earth.js`, `src/earthmap.js` | Earth, its land shapes and city lights, Riyadh from above |
+| `src/city.js`, `src/kit.js` | Buildings, houses and towers; balconies, awnings, benches, bus stop, road signs |
+| `src/street.js` | Cars, wet road with reflections, shadows |
+| `src/art.js` | Shop signs and shelves, drawn by code |
+| `src/figure.js`, `src/crowd.js` | Passers-by: shapes, clothes, walking |
+| `src/hero.js`, `src/people.js` | The waving man: clothes, face, movement |
+| `src/shapes.js`, `src/hand.js` | The hand and its skin, down to the fingerprint |
 | `src/micro.js` | Blood, cell, DNA, atom, nucleus |
 | `src/audio.js` | Synthesized music and sound |
 | `src/i18n.js` | Arabic and English text |

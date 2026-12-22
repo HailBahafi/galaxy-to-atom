@@ -1,97 +1,62 @@
-// ---------- الناس واليد: منحوتات من دوال المسافة ----------
-const SKIN_D=.00035; // نقطة التركيز تحت سطح الجلد بـ0.35 ملم
-const HB=[.31,-.31]; // موضع الشخص بالنسبة للإصبع
-const pPpl=prog('people',WM+`layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec4 aA;layout(location=3) in vec4 iA;layout(location=4) in vec4 iB;uniform float uHero,uWave;uniform vec3 uEl;out vec3 vP,vN,vL;out vec4 vA;flat out vec3 vC;
-void main(){vec3 q=aP,n=aN;vL=aP;vA=aA;vC=iB.rgb;if(uHero<.5){float ph=iA.w,s=sin(ph),sd=sign(q.x);float lg=smoothstep(.95,.0,q.y);q.z+=sd*s*lg*.085*smoothstep(.0,.17,abs(q.x));q.y+=max(0.,sd*cos(ph))*.05*smoothstep(.16,.02,q.y)+abs(cos(ph))*.018;if(abs(q.x)>.19&&q.y<1.35)q.z-=sd*s*(1.35-q.y)*.3;q.x+=s*.012*q.y;}
- else{if(uHero>1.5){vec2 d=q.xy-uEl.xy;float c=cos(uWave),s=sin(uWave);q.xy=uEl.xy+vec2(c*d.x-s*d.y,s*d.x+c*d.y);n.xy=vec2(c*n.x-s*n.y,s*n.x+c*n.y);}else{float br=sin(uT*1.4)*.003;q.z+=br*smoothstep(.9,1.25,q.y);q.x+=sin(uT*.7)*.004*smoothstep(1.3,1.7,q.y);}}
- q*=iB.w;float c=cos(iA.z),s=sin(iA.z);q.xz=vec2(c*q.x+s*q.z,-s*q.x+c*q.z);n.xz=vec2(c*n.x+s*n.z,-s*n.x+c*n.z);vP=q+vec3(iA.x,0,iA.y);vN=n;gl_Position=toClip(vP);}`,
-LIT+`in vec3 vP,vN,vL;in vec4 vA;flat in vec3 vC;out vec4 o;uniform float uHero;
-void main(){vec3 N=normalize(vN),V_=-normalize((vP-vec3(0,H0,0))/uD-uCam);float d=length(vP-vec3(0,H0,0)-uCam*uD);float sp;vec3 p=vL;float skin=smoothstep(.4,.6,vA.y),shm=smoothstep(.4,.6,vA.z)*(1.-skin),blk=smoothstep(.4,.6,vA.w);
- float fw=max(fwidth(p.y),.0004);vec3 a=vC*(.93+.1*fbm3(p*2.));
- float an=atan(p.x,p.z);
- if(uHero>.5&&p.z>0.&&p.y>.9&&p.y<1.47){a*=1.-.3*smoothstep(.0022+fw,.0012,abs(p.x-.012))*step(p.y,1.45);float bt=length(vec2(p.x,fract((p.y-1.)/.085)*.085-.0425));a=mix(a,vec3(.85),smoothstep(.0055+fw,.004,bt)*.35*step(1.05,p.y));float pk=max(abs(p.x-.1)-.045,abs(p.y-1.24)-.05);a*=1.-.18*smoothstep(.002+fw,.001,abs(pk));}
- vec2 q=vec2(an*3.2,p.y*11.)*vec2(4.,3.2);q+=.08*sin(q.yx*2.);vec2 f=abs(fract(q)-.5);float ck=step(.5,fract((floor(q.x*2.)+floor(q.y*2.))*.5));ck=max(ck,step(f.x,.12)*.7);ck=mix(ck,.52,smoothstep(.12,.5,max(fwidth(q.x),fwidth(q.y))));vec3 red=uHero>.5||vC.r+vC.g>1.2?mix(vec3(.8,.77,.72),vec3(.5,.03,.03),ck):vC*.8;a=mix(a,red,shm);
- vec3 sk=vec3(.5,.31,.205);
- if(skin>0.){float hd=smoothstep(1.48,1.5,p.y);vec3 s=sk;s=mix(s,vec3(.58,.29,.21),.45*exp(-pow(length((p-vec3(0,1.612,.1))*vec3(1.,1.4,1.))/.03,2.))*hd);
-  float bd=smoothstep(1.592,1.574,p.y+abs(p.x)*-.28+.004)*hd;bd=max(bd,smoothstep(.0065+fw,.003,abs(p.y-1.5935+p.x*p.x*6.))*smoothstep(.034,.026,abs(p.x))*hd);float mouth=smoothstep(.0028+fw,.0012,abs(p.y-1.5795-p.x*p.x*7.))*smoothstep(.026,.02,abs(p.x))*hd;
-  s=mix(s,vec3(.035,.025,.02),bd*.88*smoothstep(.02,.05,p.z));s=mix(s,vec3(.3,.1,.08),smoothstep(.0065,.004,abs(p.y-1.578-p.x*p.x*5.))*smoothstep(.024,.018,abs(p.x))*hd*.8);s=mix(s,vec3(.06,.02,.02),mouth);
-  vec2 e=vec2(abs(p.x)-.0325,p.y-1.6385);if(p.z>.05&&hd>.5){float ey=length((e+vec2(0.,.0006))*vec2(.98,2.55-14.*abs(e.x)));float ew=smoothstep(.0145+fw*.5,.0125,ey);vec3 ec=mix(vec3(.5,.45,.41),vec3(.035,.02,.014),smoothstep(.0084+fw*.5,.0068,length(e+vec2(.0008,0.))));ec+=vec3(1.)*smoothstep(.0018+fw*.3,.001,length(e-vec2(.002,.002)));s=mix(s,vec3(.05,.03,.025),smoothstep(.018+fw,.0145,ey));s=mix(s,ec,ew);float br=smoothstep(.0052+fw*.5,.0022,abs(e.y-.0205+e.x*e.x*11.))*smoothstep(.024,.014,abs(e.x));s=mix(s,vec3(.03,.02,.015),br*.9);}
-  a=mix(a,s,skin);}
- a=mix(a,vec3(.012),blk);
- vec3 L=lamps(vP,N,V_,18.,sp);vec3 lt=L*1.05+amb(N)*1.7+shopL(vP,N)*1.25;float bk=pow(1.-max(dot(N,V_),0.),3.);lt+=vec3(1.,.72,.45)*bk*.38*smoothstep(-.2,.6,N.y+.3);
- if(uHero>.5){vec3 k=normalize(vec3(-.55,.35,.8));float w=max((dot(N,k)+.35)/1.35,0.);lt+=vec3(1.,.8,.6)*w*.34;}
- vec3 c=a*lt*mix(.35,1.,vA.x)+sp*(skin*.05+blk*.03+.004);c+=skin*vec3(.2,.03,.01)*pow(max(1.-abs(dot(N,V_)),0.),2.)*.4;
- vec3 rd=-V_;c=haze(c,vP,rd,d);o=vec4(c,1);}`);
-// بصمة وجلد: vF بالمتر من سطح الإصبع
-const pHand=prog('hand',`layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec4 aA;uniform float uWave;uniform vec3 uEl;out vec3 vF,vN,vC;out float vAo;
-void main(){vec3 q=aP,n=aN;vF=aP;vC=aA.yzw;vAo=aA.x;if(uWave!=0.){vec2 d=q.xy-uEl.xy;float c=cos(uWave),s=sin(uWave);q.xy=uEl.xy+vec2(c*d.x-s*d.y,s*d.x+c*d.y);n.xy=vec2(c*n.x-s*n.y,s*n.x+c*n.y);}vN=n;gl_Position=uVP*vec4(q/uD,1);}`,
-LIT+`in vec3 vF,vN,vC;in float vAo;out vec4 o;uniform vec3 uJ[14],uJd[14];uniform float uPulse;
-float rid(vec2 q,out float cr){vec2 w=vec2(texture(uN3,vec3(q*.045,.2)).r,texture(uN3,vec3(q*.045,.7)).g)-.5;q+=w*1.1+(vec2(texture(uN3,vec3(q*.21,.4)).r,texture(uN3,vec3(q*.21,.9)).g)-.5)*.16;vec2 c=q-vec2(.55,.9);float r=length(vec2(c.x,c.y*(c.y>0.?.74:1.12)));float an=atan(c.y,c.x);float ph=r/.46+an/6.2831853*step(r,99.);
- float h=.5+.5*cos(6.2831853*ph);h=smoothstep(.1,.72,h);h*=.82+.3*texture(uN3,vec3(q*.33,.1)).r;float kr=floor(ph+.5),rr=max((kr-an/6.2831853)*.46,.2);float s=an*rr/.52;float po=length(vec2((fract(s+kr*.37)-.5)*.52,(ph-kr)*.46));cr=smoothstep(.085,.045,po)*smoothstep(.8,.3,1.-h);return h-cr*.5;}
-void main(){vec3 N=normalize(vN);vec3 vP=vF+vec3(0,H0,0);vec3 V_=normalize(uCam-vF/uD);float D=uD;vec3 cm=vC;
- float pal=smoothstep(-.15,.5,N.z);float n1=fbm3(cm*.11),n2=fbm3(cm*.5+.3),n3=texture(uN3,cm*3.).a;
- vec3 a=mix(vec3(.5,.3,.2),vec3(.66,.39,.285),pal);a=mix(a,vec3(.7,.32,.24),pal*smoothstep(.45,.7,n1)*.55);a*=.86+.26*n2;
- // ثنيات المفاصل وخطوط الكف
- float cr=0.;for(int i=0;i<14;i++){vec3 d=cm-uJ[i];float R=length(d);if(R<1.7){float s=dot(d,uJd[i]);float w=(texture(uN3,cm*vec3(.35,.12,.2)+float(i)*.17).r-.5)*.22;float vr=.45+1.1*texture(uN3,cm*vec3(.5,.2,.4)+float(i)*.31).g;cr+=(smoothstep(.1*vr,.0,abs(s+w))+.3*vr*smoothstep(.05,.0,abs(s+w*2.2-.2))+.2*smoothstep(.04,.0,abs(s-w*2.-.34+.7*w)))*vr*smoothstep(1.7,1.,R);}}
- vec2 h=cm.xy;float wv=(texture(uN3,vec3(h*.12,.3)).r-.5)*.5;float l1=abs(length(h-vec2(3.9,2.6))-3.7+wv)+step(h.x,.2)*0.;float cA=smoothstep(.09,.0,l1)*smoothstep(7.4,6.,h.y)*smoothstep(-.2,.6,3.2-h.x)*smoothstep(-.6,.6,h.y);
- float l2=abs(h.y-(5.9-.09*(h.x-3.)*(h.x-3.)*.55)+wv);cA=max(cA,smoothstep(.085,.0,l2)*smoothstep(-3.4,-2.,h.x)*smoothstep(3.4,2.8,h.x));float l3=abs(h.y-(7.3-.05*(h.x+3.4)*(h.x+3.4)*-.5)-.0*h.x+wv*.8);cA=max(cA,smoothstep(.08,.0,l3)*smoothstep(-4.2,-3.,h.x)*smoothstep(1.9,1.,h.x));
- cr=sat(cr*pal+cA*pal);float fine=pow(1.-abs(texture(uN3,vec3(cm.x*.9,cm.y*2.6,cm.z)).r*2.-1.),9.);cr=max(cr*.85,fine*.16*pal);a=mix(a,vec3(.42,.17,.12),cr*.55);a=mix(a,vec3(.74,.33,.27),pal*.35*smoothstep(8.,17.,cm.y)*smoothstep(.3,.6,n2));
- // البصمة
- vec2 q=vF.xy*1000.;float pm=length(vF/uD-uCam)*2.*length(uU)/uRes.y*uD*1000.;float det=smoothstep(.2,.05,pm);float pad=smoothstep(13.,8.,length(q));float ridge=.6,po=0.;vec3 Nn=N;
- float mic=(n3-.5);Nn=normalize(Nn+(vec3(texture(uN3,cm*1.7).r,texture(uN3,cm*1.7+.4).g,.5)-.5)*.16*smoothstep(.5,.08,pm));
- if(det>0.&&pal>.1){float e=max(.018,pm*.7),p2;ridge=rid(q,po);float rx=rid(q+vec2(e,0),p2),ry=rid(q+vec2(0,e),p2);vec2 g=vec2(rx-ridge,ry-ridge)/e;Nn=normalize(Nn-vec3(g*.115,0.)*det*mix(.35,1.,pad)*pal);a*=mix(1.,.72+.36*ridge,det);a=mix(a,vec3(.42,.15,.11),(1.-ridge)*.35*det);}
- float sp;vec3 L=lamps(vP,Nn,V_,34.,sp);vec3 k=normalize(vec3(-.62,.5,.62));float cl=smoothstep(-.6,-1.6,uL);float nd=dot(Nn,k),nw=dot(N,k);vec3 wr=max((vec3(nd)+vec3(.5,.22,.14))/(1.+vec3(.5,.22,.14)),0.);
- vec3 lt=L*.8+amb(Nn)*1.5+shopL(vP,Nn)*1.1+vec3(1.,.84,.68)*wr*mix(.62,1.25,cl);
- vec3 c=a*lt*mix(.25,1.,vAo)*(1.-cr*.35);
- float ed=pow(1.-max(dot(N,V_),0.),2.4);c+=vec3(.75,.14,.05)*ed*.34*(.5+.5*uPulse*.4+.3);c+=vec3(1.,.68,.42)*pow(1.-max(dot(N,V_),0.),4.)*.4;
- vec3 hv=normalize(k+V_);float gl=pow(max(dot(Nn,hv),0.),46.)*.34+pow(max(dot(Nn,hv),0.),14.)*.06;c+=vec3(1.,.93,.86)*gl*mix(.8,1.35,cl)*(.35+.65*ridge)+sp*.012;
- // قطرات عرق دقيقة على المسام
- if(det>0.)c+=vec3(1.,.95,.9)*po*det*pad*pow(max(dot(normalize(N+vec3((n3-.5)*.3)),hv),0.),30.)*.5;
- // عند العبور: يضيء الجلد من الداخل
- float in_=smoothstep(-2.35,-3.1,uL);c=mix(c,c*vec3(1.1,.45,.35)+vec3(.62,.07,.03)*(.55+.45*uPulse)*(.4+.6*ridge),in_*.85);
- o=vec4(c*uFade,uFade);}`);
-const manSDF=(hero)=>{const comp={};const f=(x,y,z,out)=>{const ax=Math.abs(x);const t=clamp((y-.07)/1.1),w=lerp(.205,.165,t),dz=lerp(.175,.12,t);const an=Math.atan2(z,x);const fold=.009*Math.sin(an*7+1.3*Math.sin(y*3))*(1-t)*(1-t);
-  let th=Math.max((Math.hypot(x/w,z/dz)-1)*Math.min(w,dz)*.9-fold,.07-y,y-1.3);th=smin(th,ell(x,y,z,[0,1.23,-.005],[.2,.27,.125]),.12);th=smin(th,cap(ax,y,z,[0,1.43,-.01],[.165,1.405,-.01],.06,.062),.07);
-  const arm=(sx)=>{const X=x*sx;let a=cap(X,y,z,[.19,1.39,-.01],[.245,1.12,-.02],.062,.05);return smin(a,cap(X,y,z,[.245,1.12,-.02],[.25,.88,.05],.05,.045),.03)};th=smin(th,arm(1),.035);
-  if(hero){let a=cap(x,y,z,[-.185,1.395,-.01],HERO.el,.062,.052);th=smin(th,a,.045);th=Math.min(th,ell(x,y,z,HERO.el,[.054,.054,.054]))}else th=smin(th,arm(-1),.035);
-  const col=cap(ax,y,z,[0,1.455,0],[0,1.485,.004],.062,.058);th=smin(th,col,.02);
-  let hd=ell(x,y,z,[0,1.625,.008],[.073,.104,.09]);hd=smin(hd,ell(x,y,z,[0,1.565,.03],[.052,.046,.06]),.04);if(z>0){hd=smin(hd,cap(x,y,z,[0,1.647,.092],[0,1.61,.113],.008,.0125),.014);hd=smin(hd,cap(ax,y,z,[.01,1.606,.1],[.013,1.605,.1],.008,.008),.01);hd=smin(hd,cap(ax,y,z,[.014,1.661,.09],[.05,1.658,.07],.007,.006),.014);hd=smax(hd,-ell(ax,y,z,[.033,1.641,.103],[.019,.011,.015]),.012);hd=smin(hd,ell(ax,y,z,[.0325,1.6385,.077],[.0135,.0125,.013]),.004);hd=smin(hd,ell(ax,y,z,[.045,1.605,.062],[.024,.022,.02]),.03);hd=smin(hd,ell(x,y,z,[0,1.579,.09],[.021,.011,.012]),.012)}
-  hd=smin(hd,cap(x,y,z,[0,1.46,0],[0,1.56,0],.05,.05),.02);
-  let sh=ell(x,y,z,[0,1.672,-.012],[.098,.092,.112]);const dr=1+.05*Math.sin(an*8+y*9);sh=smin(sh,ell(x,y,z,[0,1.53,-.05],[.135*dr,.19,.095*dr]),.05);sh=smin(sh,cap(ax,y,z,[.09,1.56,.02],[.1,1.3,.095],.036,.03),.045);sh=smax(sh,-Math.max(ell(x,y,z,[0,1.598,.13],[.072,.108,.115]),-z*.2-.2),.018);sh=Math.max(sh,-ell(x,y,z,[0,1.38,.12],[.066,.2,.08]));
-  const rr=(yy)=>Math.hypot(Math.hypot(x/.1,(z+.014)/.115)*.107-.107,y-yy-.12*(z+.01)*-1*.35)-.0088;const ag=Math.min(rr(1.709),rr(1.724));
-  const ft=Math.min(ell(ax,y,z,[.085,.045,.05],[.046,.04,.125]),9);let hn=ell(x*1,y,z,[.252,.81,.065],[.028,.06,.034]);if(!hero)hn=Math.min(hn,ell(-x,y,z,[.252,.81,.065],[.028,.06,.034]));
-  if(out){out.th=th;out.skin=Math.min(hd,hn);out.sh=sh;out.bk=Math.min(ag,ft)}return Math.min(th,hd,sh,ag,ft,hn)};
- return[f,(x,y,z,n,ao)=>{f(x,y,z,comp);const m=Math.min(comp.th,comp.skin,comp.sh,comp.bk);return[ao,comp.skin===m?1:0,comp.sh===m?1:0,comp.bk===m?1:0]}]};
-const womanSDF=()=>{const c={};const f=(x,y,z,o)=>{const ax=Math.abs(x),t=clamp((y-.02)/1.2),w=lerp(.27,.15,Math.pow(t,.8)),dz=lerp(.23,.115,Math.pow(t,.8)),an=Math.atan2(z,x);let b=Math.max((Math.hypot(x/w,z/dz)-1)*Math.min(w,dz)*.85-.013*Math.sin(an*6+y*2)*(1-t),.02-y,y-1.25);b=smin(b,ell(x,y,z,[0,1.18,0],[.17,.25,.12]),.1);b=smin(b,cap(ax,y,z,[0,1.34,0],[.13,1.32,0],.06,.06),.06);b=smin(b,cap(ax,y,z,[.15,1.31,0],[.21,1.05,.0],.062,.06),.04);b=smin(b,cap(ax,y,z,[.21,1.05,0],[.2,.9,.12],.06,.062),.04);
-  let h=ell(x,y,z,[0,1.53,.012],[.066,.092,.08]);let s=ell(x,y,z,[0,1.55,-.01],[.09,.108,.1]);s=smin(s,ell(x,y,z,[0,1.4,-.005],[.115,.13,.1]),.05);s=smax(s,-ell(x,y,z,[0,1.525,.11],[.05,.07,.085]),.012);const hn=ell(ax,y,z,[.195,.87,.17],[.025,.03,.045]);const bag=rbox(x,y,z,[.29,.78,.06],[.045,.1,.13],.03);if(o){o.b=Math.min(b);o.k=Math.min(h,hn);o.s=s;o.g=bag}return Math.min(b,h,s,hn,bag)};
- return[f,(x,y,z,n,ao)=>{f(x,y,z,c);const m=Math.min(c.b,c.k,c.s,c.g);return[ao,c.k===m?1:0,c.s===m?1:0,0]}]};
-// اليد: عظام وأصابع بالسنتيمتر، الأصل عند الرسغ
-const HAND=(()=>{const F=[{m:[2.55,9.1,.25],a:5,l:[4.3,2.55,2.05],b:[3,6,5],r:[.93,.83,.77,.66]},{m:[.45,9.55,0],a:.5,l:[4.75,2.95,2.15],b:[6,9,7],r:[.96,.86,.79,.68]},{m:[-1.6,9.05,.08],a:-4.5,l:[4.4,2.75,2.1],b:[9,12,8],r:[.9,.8,.74,.64]},{m:[-3.4,8.0,.35],a:-13,l:[3.4,2.05,1.85],b:[11,13,9],r:[.78,.69,.63,.55]}];
- const J=[],D=[];const fs=F.map(f=>{const a=f.a*RAD;let b=0;const P=[f.m];let p=f.m;f.l.forEach((l,i)=>{b+=f.b[i]*RAD;const d=[Math.sin(a)*Math.cos(b),Math.cos(a)*Math.cos(b),Math.sin(b)];if(i===0){J.push(V.add(p,V.mul(d,2.15)));D.push(d)}else{J.push(p);D.push(d)}p=V.add(p,V.mul(d,l));P.push(p)});return{P,r:f.r}});
- const T=[[2,1.7,.5],[4.75,4.7,1.35],[6.25,7.35,1.75],[7.2,9.55,1.75]],tr=[1.35,1.08,.98,.78];J.push(T[1],T[2]);D.push(V.norm(V.sub(T[2],T[1])),V.norm(V.sub(T[3],T[2])));
- const PD=fs.map(q=>[0,1,2].map(k=>{const c=V.mix(q.P[k],q.P[k+1],k===2?.62:.55),s=k===2?1:.9,r=q.r[k+1];c[2]+=r*.34;return[c,[r*.78*s,k===0?1.35:.85,r*.78]]})),tc=V.mix(T[2],T[3],.55),TP=[[tc[0]-.12,tc[1],tc[2]+.3],[.72,1,.68]];
- const WR0=[0,-9,0],WR1=[0,1.3,.1];
- const mc=[[1.3,1.4,.1],[.45,1.3,0],[-.5,1.3,0],[-1.35,1.4,.1]];
- const f=(x,y,z)=>{let p=9;if(y<11.5){fs.forEach((q,i)=>{p=smin(p,cap(x,y,z,mc[i],q.P[0],1.12,1.02-(i===3?.14:0)),i?.95:.01)});p=smin(p,ell(x,y,z,[2.5,3.9,.95],[1.75,2.9,1.25]),.9);p=smin(p,ell(x,y,z,[-2.35,3.6,.75],[1.35,3.0,1.15]),.9);p=smin(p,ell(x,y,z,[-.2,8.1,.45],[3.4,1.0,.85]),.7);p=smax(p,-ell(x,y,z,[.1,5.4,2.35],[1.9,2.5,1.25]),1.1);
-   p=smin(p,Math.max(cap(x*.7,y,z+.05,WR0,WR1,1.85,1.72),-6.9-y),1.5)}
-  let d=p;if(y>6)for(let i=0;i<4;i++){const q=fs[i],P=q.P,r=q.r;let g=cap(x,y,z,P[0],P[1],r[0],r[1]);g=smin(g,cap(x,y,z,P[1],P[2],r[1]*.97,r[2]),.12);g=smin(g,cap(x,y,z,P[2],P[3],r[2]*.96,r[3]),.12);
-   // حشوات الأصابع
-   for(let k=0;k<3;k++)g=smin(g,ell(x,y,z,PD[i][k][0],PD[i][k][1]),.3);d=smin(d,g,.42)}
-  if(x<-1||y<-1.6||y>12.4)return d;let g=cap(x,y,z,T[0],T[1],tr[0],tr[1]);g=smin(g,cap(x,y,z,T[1],T[2],tr[1]*.96,tr[2]),.2);g=smin(g,cap(x,y,z,T[2],T[3],tr[2]*.97,tr[3]),.15);g=smin(g,ell(x,y,z,TP[0],TP[1]),.3);d=smin(d,g,.95);return d};
- const c=V.mix(fs[0].P[2],fs[0].P[3],.6);let z=0;for(let i=0;i<60;i++){z+=Math.max(-f(c[0],c[1],c[2]+z),0)*.8;}const pad=[c[0],c[1],c[2]+z],e=.02,g=V.norm([f(pad[0]+e,pad[1],pad[2])-f(pad[0]-e,pad[1],pad[2]),f(pad[0],pad[1]+e,pad[2])-f(pad[0],pad[1]-e,pad[2]),f(pad[0],pad[1],pad[2]+e)-f(pad[0],pad[1],pad[2]-e)]);
- const ax=V.norm(V.cross(g,[0,0,1])),an=Math.acos(clamp(g[2],-1,1));const R=v=>V.rot(v,ax,an);const toW=p=>V.add(V.mul(R(V.sub(p,pad)),.01),[0,0,SKIN_D]);return{f,R,toW,J,D,pad}})();
-const HERO=(()=>{const w=HAND.toW([0,-3.2,0]);return{wr:w,el:[w[0]-HB[0]-.012,1.135,w[2]-HB[1]-.13]}})();
-const People={wave:0,
- build1(){const h=manSDF(true);this.hero=mesh({...polygonize(h[0],[-.42,-.01,-.26],[.36,1.8,.3],.0085,h[1]),inst:{iA:[new Float32Array([HB[0],HB[1],0,0]),4],iB:[new Float32Array([.78,.76,.72,1]),4]}});
-  const wl=[HERO.wr[0]-HB[0],HERO.wr[1]+1.52,HERO.wr[2]-HB[1]],e=HERO.el,ax=V.norm(V.sub(wl,e)),we=V.add(wl,V.mul(ax,.05));const s=(x,y,z)=>{let d=cap(x,y,z,e,wl,.051,.041);const q=V.dot([x-wl[0],y-wl[1],z-wl[2]],ax);d=smax(d,q-.004,.004);d=smax(d,-Math.max(cap(x,y,z,e,we,.029,.029),-q-.025),.003);return d-.0007*Math.sin(q*75+x*46+Math.sin(z*50))-.0005*Math.sin(q*33-z*70)};
-  this.slv=mesh({...polygonize(s,[e[0]-.09,e[1]-.08,e[2]-.1],[wl[0]+.1,wl[1]+.05,wl[2]+.09],.005,(x,y,z,n,ao)=>[Math.max(ao,.4),0,0,0]),inst:{iA:[new Float32Array([HB[0],HB[1],0,0]),4],iB:[new Float32Array([.78,.76,.72,1]),4]}})},
- build2(){const H=HAND,g=polygonize(H.f,[-6.2,-6.2,-2.4],[8.6,20.2,4.6],.105,(x,y,z,n,ao)=>[ao,x,y,z]);const p=new Float32Array(g.p.length),n=new Float32Array(p.length);for(let i=0;i<p.length;i+=3){p.set(H.toW([g.p[i],g.p[i+1],g.p[i+2]]),i);n.set(H.R([g.n[i],g.n[i+1],g.n[i+2]]),i)}this.hand=mesh({p,n,a:g.a,i:g.i});this.J=new Float32Array(H.J.flat());this.Jd=new Float32Array(H.D.flat());this.elW=[HERO.el[0]+HB[0],HERO.el[1]-1.52,0]},
- build3(){const r=rng(77),m=manSDF(false),w=womanSDF();const gm=polygonize(m[0],[-.36,-.02,-.26],[.36,1.8,.3],.021,m[1]),gw=polygonize(w[0],[-.36,-.02,-.3],[.38,1.68,.3],.024,w[1]);this.W=[];const mk=(n,k)=>{const a=[];for(let i=0;i<n;i++){const east=r()<.4,d=r()<.5?1:-1;a.push({x:east?26.6+r()*5.2:-6.3+r()*4.4,z:-64+r()*130,d,v:.95+r()*.6,ph:r()*9,s:k==='m'?.95+r()*.1:.94+r()*.1,c:k==='m'?(r()<.7?[.74,.72,.68]:r()<.5?[.3,.26,.22]:[.1,.13,.2]):r()<.65?[.018,.018,.022]:[[.2,.13,.1],[.09,.12,.17],[.22,.19,.16]][r()*3|0]})}return a};
-  const ms=mk(24,'m'),ws=mk(22,'w');const inst=a=>({iA:[new Float32Array(a.length*4),4,true],iB:[new Float32Array(a.flatMap(p=>[...p.c,p.s])),4]});this.G=[[ms,mesh({...gm,inst:inst(ms)}),new Float32Array(ms.length*4)],[ws,mesh({...gw,inst:inst(ws)}),new Float32Array(ws.length*4)]];this.n=ms.length+ws.length+1;this.sA=new Float32Array(this.n*4);this.sh=quadInst({iA:[this.sA,4,true]});this.pt=0},
- move(S){const dt=clamp(S-this.pt,0,.5);this.pt=S;let k=0;for(const[a,m,b]of this.G){a.forEach((p,i)=>{p.z+=p.d*p.v*dt;p.ph+=p.v*dt*4.6;if(p.z>66)p.z=-64;if(p.z<-64)p.z=66;b.set([p.x,p.z,p.d>0?0:Math.PI,p.ph],i*4);this.sA.set([p.x,p.z,2,1],k++*4)});upd(m,'iA',b)}this.sA.set([HB[0],HB[1],2,1],k*4);upd(this.sh,'iA',this.sA)},
- draw(c){this.move(c.S);const w=sstep(.28,.75,c.L)*Math.sin(c.T*3.6)*.15*(.55+.45*Math.sin(c.T*.6));this.wave=w;mode.opaque();const u={uHero:0,uWave:w,uEl:HERO.el};use(pPpl,u);for(const g of this.G)draw(g[1]);use(pPpl,{...u,uHero:1});draw(this.hero);use(pPpl,{...u,uHero:2});draw(this.slv);if(c.L>-1.6)this.drawHand(c,1)},
- drawHand(c,f){f<1?mode.alpha(true):mode.opaque();use(pHand,{uWave:this.wave,uEl:this.elW,uJ:this.J,uJd:this.Jd,uPulse:pulse(c.S),uFade:f});draw(this.hand)},
- shadows(c){use(pPool,{uSh:1});draw(this.sh)}
+// ---------- الشخص الذي يلوّح: ضوء رئيسي من عمود الإنارة، وتعبئة من المحلات، وحافة من السيارات خلفه ----------
+const pHero=prog('hero',WM+`layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec4 aA;layout(location=7) in vec4 aB;uniform float uWave,uPart;uniform vec3 uEl;out vec3 vP,vN,vL;out vec4 vA,vB;
+void main(){vec3 q=aP,n=aN;vL=aP;vA=aA;vB=aB;
+ if(uPart>1.5){vec2 d=q.xy-uEl.xy;float c=cos(uWave),s=sin(uWave);q.xy=uEl.xy+vec2(c*d.x-s*d.y,s*d.x+c*d.y);n.xy=vec2(c*n.x-s*n.y,s*n.x+c*n.y);}
+ else{q.z+=sin(uT*1.4)*.003*smoothstep(.9,1.25,q.y);float h=smoothstep(1.44,1.56,q.y),y=sin(uT*.43)*.05*h,r=sin(uT*.61+1.)*.022*h;q.y-=1.5;q.xz+=vec2(q.z,-q.x)*y;n.xz+=vec2(n.z,-n.x)*y;q.xy+=vec2(-q.y,q.x)*r;q.y+=1.5;q.x+=sin(uT*.7)*.004*smoothstep(1.3,1.7,q.y);}
+ vP=q+vec3(${HB[0]},0.,${HB[1]});vN=n;gl_Position=toClip(vP);}`.replace(/\$\{HB\[(\d)\]\}/g,(_,i)=>HB[i].toFixed(3)),
+LIT+FIGF+`in vec3 vP,vN,vL;in vec4 vA,vB;out vec4 o;uniform float uPart,uBlink;uniform vec3 uKey,uShop;
+float gs(vec2 d){return exp(-dot(d,d));}
+vec3 face(vec3 p,float fw,inout vec3 N,inout float gl,inout float wet){float ax=abs(p.x);vec3 a=vec3(.5,.315,.215);float n1=texture(uN3,p*9.).r,n2=texture(uN3,p*31.).a,n3=texture(uN3,p*88.).b;
+ a*=.86+.28*n1;a=mix(a,vec3(.6,.27,.185),.42*gs((p.xy-vec2(0.,1.607))/vec2(.017,.013))*smoothstep(.09,.105,p.z));a=mix(a,vec3(.57,.275,.2),.34*gs(vec2(ax-.044,p.y-1.608)/vec2(.019,.015)));a=mix(a,vec3(.4,.225,.15),.3*smoothstep(1.665,1.7,p.y));
+ a*=1.-.26*gs(vec2(ax-.031,p.y-1.6262)/vec2(.014,.0048));a*=1.-.2*gs(vec2(ax-.016,p.y-1.65)/vec2(.006,.012));a*=.94+.12*n2;
+ float b0=1.5925-ax*.1+max(ax-.03,0.)*1.36,ym=1.5762+p.x*p.x*9.;
+ // الشفتان
+ float up=ym+.0058*(1.-sq(min(ax/.0245,1.)))*(1.-.26*exp(-ax*ax/.00002)),dn=ym-.0082*(1.-sq(min(ax/.0215,1.)));float lip=smoothstep(-fw*.5,.0012+fw*.5,min(up-p.y,p.y-dn))*step(.055,p.z);
+ // اللحية: قصيرة مشذبة، حدودها شعيرات لا خط مستقيم
+ float hr=texture(uN3,vec3(p.x*60.+p.y*18.,p.y*21.,p.z*60.)).g,hq=texture(uN3,vec3(p.x*140.,p.y*38.,p.z*140.)).a,bd=smoothstep(.0045,-.0055,p.y-b0+(hr-.5)*.013+(hq-.5)*.006);
+ bd*=1.-.8*smoothstep(.0035,.0015,abs(p.y-dn+.0042))*smoothstep(.022,.012,ax)*smoothstep(.004,.008,ax);bd*=1.-lip;bd*=smoothstep(1.514,1.528,p.y+(.07-p.z)*.12+(hr-.5)*.01);bd=max(bd,.35*smoothstep(1.505,1.52,p.y)*smoothstep(.013,-.004,p.y-b0)*(1.-lip));
+ a=mix(a,vec3(.36,.135,.105)*(.85+.3*n2),lip*.8);a*=1.-.8*smoothstep(.0014+fw*.5,.0003,abs(p.y-ym))*smoothstep(.0265,.022,ax)*step(.055,p.z);
+ a=mix(a,vec3(.03,.0205,.0155)*(.55+1.*hq),bd*.94);gl=mix(gl,.25,bd);N=normalize(N+(vec3(hq,hr,n3)-.5)*bd*.9*smoothstep(.0028,.0008,fw));
+ // الحاجبان
+ vec2 e=vec2(ax-.0318,p.y-1.6405);float bx=(e.x+.0175)/.043,by=.0168+.0052*sin(clamp(bx,0.,1.)*2.2)-.0035*bx*bx,bt=mix(.0056,.0022,clamp(bx,0.,1.));float br=smoothstep(bt+fw*.4,bt*.35,abs(e.y-by)+(hr-.5)*.0032)*smoothstep(-.05,.1,bx)*smoothstep(1.06,.86,bx)*step(.03,p.z);a=mix(a,vec3(.03,.02,.0145)*(.6+.9*hq),br*.9);gl*=1.-br*.7;
+ // العينان: صلبة مظللة تحت الجفن، قزحية تتبع الكاميرا، ورمشة كل بضع ثوان
+ if(p.z>.045&&abs(e.x)<.02&&abs(e.y)<.016){vec3 cd=normalize(uCam*uD-vec3(${HB[0]},.12,${HB[1]}));e.y-=e.x*.07;float x2=e.x/.0152;float u=.0056*(1.-pow(abs(x2+.07),2.4)),l=-.0044*(1.-sq(abs(x2)));u=mix(u,l+.0003,uBlink);
+  float op=min(u-e.y,e.y-l),ew=smoothstep(-fw*.35,fw*.35+.0002,op);vec2 ic=vec2(cd.x*sign(p.x),cd.y)*.0075+vec2(0.,.0004);float r=length(e-ic),ir=smoothstep(.0066+fw*.4,.006,r);
+  vec3 ec=vec3(.6,.555,.515)*(1.-.5*smoothstep(.004,.0145,abs(e.x)));ec=mix(ec,vec3(.55,.3,.26),.35*smoothstep(.009,.0145,-e.x));vec3 iris=mix(vec3(.085,.035,.014),vec3(.02,.009,.005),smoothstep(.0026,.0056,r))*(.8+.5*texture(uN3,vec3(atan(e.y-ic.y,e.x-ic.x)*1.2,r*30.,.4)).g);iris=mix(iris,vec3(.004),smoothstep(.0024+fw*.3,.002,r));ec=mix(ec,iris,ir);
+  ec*=1.-.62*smoothstep(.0042,0.,u-e.y);vec2 cl=vec2(e.x*sign(p.x),e.y)-vec2(ic.x*sign(p.x),ic.y)-vec2(.0018,.0024);ec+=vec3(1.,.93,.82)*1.5*smoothstep(.0013+fw*.3,.0006,length(cl));ec+=vec3(1.,.75,.6)*.22*smoothstep(.0012+fw*.3,.0004,length(cl+vec2(.0046,.0036)));
+  float lash=smoothstep(.0014+fw*.4,.0002,abs(e.y-u-.0003))*smoothstep(.0165,.0145,abs(e.x))*mix(.75,1.,smoothstep(-.01,.012,e.x));a*=1.-.45*smoothstep(.0017+fw*.4,.0004,abs(e.y-u-.0043+.12*e.x*step(0.,e.x)))*smoothstep(.0165,.012,abs(e.x));
+  a=mix(a,ec,ew);wet=max(wet,ew);a=mix(a,vec3(.02,.013,.01),lash*.95);a=mix(a,vec3(.32,.15,.11),.5*smoothstep(.0012+fw*.3,.0003,abs(e.y-l+.0004))*smoothstep(.0155,.013,abs(e.x))*(1.-uBlink));}
+ a*=1.-.75*gs(vec2(ax-.0063,p.y-1.5975)/vec2(.0032,.0021))*step(.09,p.z);return a;}
+void main(){vec3 N=normalize(vN),p=vL,V_=-normalize((vP-vec3(0,H0,0))/uD-uCam);float d=length(vP-vec3(0,H0,0)-uCam*uD),sp;vec3 m=smoothstep(.35,.65,vA.yzw);float skin=m.x,hc=m.y*(1.-m.x),blk=m.z,fab=(1.-m.x)*(1.-m.y)*(1.-m.z),fw=max(length(fwidth(p))*.6,.00015),gl=1.,wet=0.;
+ vec3 a=vec3(.69,.672,.64);float cv=0.;
+ // قماش الثوب: تجاعيد دقيقة فوق الطيات المنحوتة
+ if(fab>.01){float arm=uPart>1.5?1.:vB.w,s=.37,e=max(.004,fw*1.4),k=smoothstep(.03,.006,fw)*fab;float h0=cloth(p,s,0.)*(1.-arm);vec3 g=(vec3(cloth(p+vec3(e,0,0),s,0.),cloth(p+vec3(0,e,0),s,0.),cloth(p+vec3(0,0,e),s,0.))*(1.-arm)-h0)/e;
+  vec3 q=vec3(vB.z*4.2,p.z*3.1+p.x*2.,p.x*1.7);float c0=texture(uN3,q).r;c0=1.-abs(c0*2.-1.);vec3 q2=p*vec3(5.,11.,5.);vec3 w=vec3(texture(uN3,q2).r,texture(uN3,q2+.31).g,texture(uN3,q2*.6+.62).r)-.5;N=normalize(N-(g-N*dot(g,N))*.55*k+w*(.16+.3*arm*c0*c0)*k);cv=mix(clamp((.02-h0)*8.,-.08,.2),.1-.2*c0*c0,arm)*k;
+  if(uPart<.5&&p.z>0.){float y=p.y,pl=smoothstep(.0016+fw,.0006,abs(p.x-.017))*step(.95,y)*step(y,1.455);a*=1.-.3*pl;a*=1.-.12*smoothstep(.0012+fw,.0004,abs(p.x+.017))*step(.95,y)*step(y,1.455);float pk=max(abs(p.x-.092)-.04,abs(y-1.235)-.048),st=smoothstep(.0014+fw,.0005,abs(pk));a*=1.-.24*st-.1*smoothstep(.0011+fw,.0004,abs(pk+.006))*step(pk,0.)-.2*smoothstep(.002+fw,.0008,abs(y-1.268))*step(pk,0.);}
+  if(uPart>.5&&uPart<1.5&&p.z>.03){a*=1.-.35*smoothstep(.0013+fw,.0005,abs(p.x-.012));a=mix(a,vec3(.8,.79,.76),smoothstep(.0052+fw*.5,.0044,length(vec2(p.x+.001,p.y+.16*p.z-1.476))));}}
+ // الشماغ
+ if(hc>.01){vec2 u=vec2(vB.z,p.y+p.z*.25);if(p.y>1.7)u=mix(u,p.xz,smoothstep(1.7,1.725,p.y));u+=(vec2(texture(uN3,p*4.).r,texture(uN3,p*4.+.4).g)-.5)*.01;float pt=shemP(u,fw);vec3 r=mix(vec3(.79,.76,.71),vec3(.5,.028,.03),pt);r*=.9+.2*texture(uN3,p*70.).a;a=mix(a,r,hc);vec3 w=vec3(texture(uN3,p*6.).r,texture(uN3,p*6.+.3).g,texture(uN3,p*6.+.6).r)-.5;N=normalize(N+w*.3*hc);}
+ a=mix(a,vec3(.0135,.0125,.013),blk);if(blk>.5&&p.y>1.){float t=atan(p.x,p.z+.012)*34.+p.y*900.;N=normalize(N+vec3(0.,sin(t)*.35,cos(t)*.2)*smoothstep(.003,.0008,fw));}
+ if(skin>.01){vec3 s=vec3(.5,.315,.215);if(uPart>.5&&uPart<1.5){vec3 n2=N;s=face(p,fw,n2,gl,wet);N=normalize(mix(N,n2,skin));}else s*=.9+.2*texture(uN3,p*30.).r;a=mix(a,s,skin);}
+ float ao=mix(.3,1.,vA.x),k1=vB.x,k2=vB.y,nk=dot(N,uKey),ns=dot(N,uShop),nv=max(dot(N,V_),0.);vec3 wr=mix(vec3(.16),vec3(.34,.17,.11),skin);
+ vec3 L=vec3(1.,.83,.63)*.98*max((vec3(nk)+wr)/(1.+wr),0.)*mix(.08,1.,k1)+vec3(1.,.8,.62)*.27*max((ns+.5)/1.5,0.)*mix(.3,1.,k2)+amb(N)*1.2*ao+shopL(vP,N)*.35*ao;
+ L+=vec3(1.,.93,.84)*smoothstep(.35,.95,1.-nv)*(max(dot(N,normalize(vec3(.72,.12,-.68))),0.)*.95+max(dot(N,normalize(vec3(-.3,.75,-.6))),0.)*.6)*mix(.5,1.,ao);
+ vec3 c=a*L*mix(.62,1.,ao)*(1.-cv);
+ vec3 h=normalize(uKey+V_);float nh=max(dot(N,h),0.);c+=skin*(1.-wet)*gl*vec3(1.,.9,.78)*(pow(nh,28.)*.055+pow(nh,7.)*.022)*k1*ao;c+=wet*vec3(1.,.95,.88)*pow(nh,160.)*.5;c+=blk*vec3(1.,.86,.7)*pow(nh,24.)*.09*k1;c+=skin*(1.-wet)*vec3(.3,.045,.02)*pow(1.-nv,2.2)*.2*ao;c+=fab*vec3(1.,.9,.78)*pow(1.-nv,4.)*.05;
+ o=vec4(haze(c,vP,-V_,d),1);}`.replace(/\$\{HB\[(\d)\]\}/g,(_,i)=>HB[i].toFixed(3)));
+const BLANK={p:new Float32Array(9),n:new Float32Array(9),a:new Float32Array(12),i:new Uint32Array(3)}; // مكان مؤقت حتى يجهز الشكل
+const People={wave:0,ok:false,all:null,pos:[],
+ build(){Crowd.build();const H=HAND;for(const k of['hero','bust','face','slv'])this[k]=mesh(BLANK);this.hand=mesh(BLANK);this.J=new Float32Array(H.J.flat());this.Jd=new Float32Array(H.D.flat());this.elW=[HERO.el[0]+HB[0],HERO.el[1]-1.52,0];
+  const u={uWave:0,uEl:HERO.el,uKey:HK,uShop:HS,uBlink:0},put=(n,f)=>Jobs.P[n].then(g=>this.warm(...f(g)));
+  return this.all=Promise.all([CityStage.art(),...Object.keys(KIND).map(t=>put(t,g=>[Crowd.put(t,g),pFig,{uK:KIND[t]}])),...['hero','bust','face','slv'].map((k,i)=>put(k,g=>[this[k]=mesh(g),pHero,{...u,uPart:[0,1,1,2][i]}])),
+   put('hand',g=>[this.hand=mesh(g),pHand,{uWave:0,uEl:this.elW,uJ:this.J,uJd:this.Jd,uPulse:0,uFade:1}])]).then(()=>{this.ok=true;ST.people=performance.now()|0})},
+ // رسمة في بكسل واحد حتى لا تتقطع الحركة أول مرة يظهر فيها الشكل
+ warm(m,p,u){if(!GLOB.uVP||!POST.w)return;gl.bindFramebuffer(gl.FRAMEBUFFER,POST.msf||POST.scene);gl.viewport(0,0,1,1);mode.opaque();use(p,u);draw(m)},
+
+ move(S){this.pos.length=0;Crowd.move(S,this.pos);this.pos.push([HB[0],HB[1]])},
+ figures(c){const w=sstep(.28,.75,c.L)*Math.sin(c.T*3.6)*.15*(.55+.45*Math.sin(c.T*.6));this.wave=w;mode.opaque();Crowd.draw();const b=(c.T+.6)%4.3,u={uWave:w,uEl:HERO.el,uKey:HK,uShop:HS,uBlink:b<.17?Math.sin(b/.17*Math.PI):0,uPart:0};use(pHero,u);draw(this.hero);use(pHero,{...u,uPart:1});draw(this.bust);draw(this.face);use(pHero,{...u,uPart:2});draw(this.slv)},
+ draw(c){this.figures(c);if(c.L>-1.6)this.drawHand(c,1)},
+ drawHand(c,f){f<1?mode.alpha(true):mode.opaque();use(pHand,{uWave:this.wave,uEl:this.elW,uJ:this.J,uJd:this.Jd,uPulse:pulse(c.S),uFade:f});draw(this.hand)}
 };
 const pulse=t=>{const x=(t*1.12)%1;return Math.exp(-Math.pow((x-.12)/.06,2))+.55*Math.exp(-Math.pow((x-.36)/.07,2))};
-CityStage.steps.push(['ننحت الناس',()=>People.build3()],['نفصّل الثوب',()=>People.build1()],['نرسم خطوط البصمة',()=>People.build2()]);
+
