@@ -1,4 +1,3 @@
-'use strict';
 // ---------- WebGL ----------
 const canvas=document.getElementById('gl');
 const gl=canvas.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:location.hash.includes('debug')});
@@ -88,13 +87,15 @@ void main(){vec2 u=vU*.5+.5,px=vec2(uRes.y/uRes.x,1.)*uMax;vec4 c=texture(uTx,u)
   a+=mix(a/w,s.rgb,m);w+=1.;if(s.a<0.)nr+=m;}
  o=vec4(a/w,sat(nr/14.));}`);
 const pComp=prog('comp',VFS,`in vec2 vU;out vec4 o;uniform sampler2D uTx,uBl,uDf,uHc,uDp;uniform float uDof,uZoom,uBloom,uExp,uVig,uIn,uAp,uFoc;uniform vec3 uTint;
-float coc(vec2 u){float d=texture(uDp,u).r*2.-1.;float z=2.*uNF.x*uNF.y/(uNF.y+uNF.x-d*(uNF.y-uNF.x));return abs(clamp((1./uFoc-1./z)*uAp,-1.,1.));}
-vec3 sm(vec2 u){vec3 c=texture(uTx,u).rgb;if(uDof>0.){vec4 d=texture(uDf,u);c=mix(c,d.rgb,max(d.a,smoothstep(.02,.14,coc(u))));}return c;}
+float coc(vec2 u){float d=textureLod(uDp,u,0.).r*2.-1.;float z=2.*uNF.x*uNF.y/(uNF.y+uNF.x-d*(uNF.y-uNF.x));return abs(clamp((1./uFoc-1./z)*uAp,-1.,1.));}
+// حافة جسم واضح أمام ضوء ساطع: نحذف ما تسرّب من الضوء إلى بكسل الحافة
+vec3 edge(vec2 u,vec3 c){if(uL<-2.||abs(textureLod(uHc,u,1.5).a)<.02)return c;vec3 m=vec3(0);float W=0.;for(int i=0;i<4;i++){vec2 v=u+vec2(float((i&1)*2-1),float((i>>1)*2-1))*1.6/uRes;vec3 s=textureLod(uTx,v,0.).rgb;float l=max(s.r,max(s.g,s.b)),w=step(coc(v),.1)/(1.+l*l*4.);m+=s*w;W+=w;}return W>.01?min(c,m/W*1.5+.05):c;}
+vec3 sm(vec2 u){vec3 c=texture(uTx,u).rgb;if(uDof>0.){c=min(c,vec3(mix(40.,1.6,uL<-2.?0.:smoothstep(.02,.1,abs(textureLod(uHc,u,1.5).a)))));vec4 d=texture(uDf,u);c=mix(c,d.rgb,max(d.a,smoothstep(.02,.14,coc(u))));}return c;}
 // تكبير يراعي الحواف: نأخذ من الضبابية ما يشبه عمق هذا البكسل فقط
-vec3 sharpDof(vec2 u){vec3 c=texture(uTx,u).rgb;if(uDof<=0.)return c;float k=coc(u);vec2 hs=vec2(textureSize(uDf,0)),q=u*hs-.5,i=floor(q),f=q-i;vec4 s=vec4(0);float W=0.;for(int n=0;n<4;n++){vec2 g=vec2(n&1,n>>1),v=(i+g+.5)/hs;float w=mix(1.-f.x,f.x,g.x)*mix(1.-f.y,f.y,g.y)*exp(-abs(abs(textureLod(uHc,v,0.).a)-k)*26.)+1e-4;s+=textureLod(uDf,v,0.)*w;W+=w;}s/=W;return mix(c,s.rgb,max(s.a,smoothstep(.02,.14,k)));}
+vec3 sharpDof(vec2 u){vec3 c=edge(u,texture(uTx,u).rgb);float k=coc(u);vec2 hs=vec2(textureSize(uDf,0)),q=u*hs-.5,i=floor(q),f=q-i;vec4 s=vec4(0);float W=0.;for(int n=0;n<4;n++){vec2 g=vec2(n&1,n>>1),v=(i+g+.5)/hs;float w=mix(1.-f.x,f.x,g.x)*mix(1.-f.y,f.y,g.y)*exp(-abs(abs(textureLod(uHc,v,0.).a)-k)*26.)+1e-4;s+=textureLod(uDf,v,0.)*w;W+=w;}s/=W;return mix(c,s.rgb,max(s.a,smoothstep(.02,.14,k)));}
 vec3 aces(vec3 v){v=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*v;vec3 a=v*(v+.0245786)-.000090537,b=v*(.983729*v+.4329510)+.238081;return mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*(a/b);}
 void main(){vec2 u=vU*.5+.5,c=u-.5;vec3 col;float j=h21(gl_FragCoord.xy+fract(uT)*61.);
- if(abs(uZoom)>.004){col=vec3(0);float W=0.;for(int i=0;i<12;i++){float t=(float(i)+j)/12.;vec2 q=.5+c*(1.-uZoom*t);float w=1.-t*.6;vec3 s=sm(q);s.r=mix(s.r,texture(uTx,.5+c*(1.-uZoom*t*1.25)).r,.5);col+=min(s,vec3(40.))*w;W+=w;}col/=W;}
+ if(abs(uZoom)>.004){col=vec3(0);float W=0.;for(int i=0;i<12;i++){float t=(float(i)+j)/12.;vec2 q=.5+c*(1.-uZoom*t);float w=1.-t*.6;vec3 s=sm(q);s.r=mix(s.r,texture(uTx,.5+c*(1.-uZoom*t*1.25)).r,uDof>0.?0.:.5);col+=min(s,vec3(40.))*w;W+=w;}col/=W;}
  else if(uDof>0.)col=sharpDof(u);else{col=texture(uTx,u).rgb;vec2 e=c*dot(c,c)*.0032;col.r=mix(col.r,texture(uTx,u+e).r,.8);col.b=mix(col.b,texture(uTx,u-e).b,.8);}
  col+=texture(uBl,u).rgb*uBloom;col*=uExp*uTint;float v=dot(c,c);col*=1.-v*uVig;
  col=aces(col);col=pow(sat(col),vec3(1./2.2));float l=dot(col,vec3(.3,.6,.1));col=mix(vec3(l),col,1.07);o=vec4(col*uIn,1);}`.replace('sat(col)','clamp(col,0.,1.)'));

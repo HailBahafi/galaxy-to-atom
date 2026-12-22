@@ -185,8 +185,12 @@ const sheet=({d,w,h})=>{const t=tex(w,h,{data:d,mip:true});if(ANISO)gl.texParame
 const CityStage={
  steps:[['نبني الرياض',()=>CityStage.build()],['نزرع النخيل',()=>CityStage.props()]],
  row:[],tubs:[],
- build(){const r=rng(21),A=[],B=[],VA=[],VB=[];const add=(x,z,w,d,h,st,tp=0)=>{if(h<27&&st<1){VA.push(x,z,w,d);VB.push(13,r(),st,tp);return}A.push(x,z,w,d);B.push(h,r(),st,tp)};
-  for(const[side,x0]of[[-1,-7.5],[1,33.5]])for(let z=420;z>-880;){const w=16+r()*22;const lo=z-w;if(lo<-60&&z>-96){z=-97;continue}if(side>0&&lo<-575&&z>-705){z=-706;continue}const h=r()<.24?46+r()*70:12+r()*24;add(x0+side*12,z-w/2,24,w-.6,h,2);this.row.push([side,x0,lo+.3,z-.3,h,B[B.length-3]]);if(h>40&&r()<.7)add(x0+side*13,z-w/2,17,w*.62,h+8+r()*24,1);z=lo}
+ build(){const r=rng(21),A=[],B=[],VA=[],VB=[];
+  // ممر الكاميرا أثناء النزول: أي مبنى يعترضه نقصّر ارتفاعه حتى تمر فوقه
+  const way=[];for(let L=1.6;L<4;L+=.008){const d=camDir(L),D=Math.pow(10,L),k=camPull(L,d,D)*D;way.push([d[0]*k,d[1]*k+1.5,d[2]*k,9+D*.045,8+D*.035])}
+  const clear=(x,z,w,d,h)=>{for(const[a,y,b,m,v]of way)if(y-v<h&&Math.abs(a-x)<w/2+m&&Math.abs(b-z)<d/2+m)h=Math.max(6,y-v);return h};
+  const add=(x,z,w,d,h,st,tp=0)=>{h=clear(x,z,w,d,h);if(h<27&&st<1){VA.push(x,z,w,d);VB.push(13,r(),st,tp);return}A.push(x,z,w,d);B.push(h,r(),st,tp)};
+  for(const[side,x0]of[[-1,-7.5],[1,33.5]])for(let z=420;z>-880;){const w=16+r()*22;const lo=z-w;if(lo<-60&&z>-96){z=-97;continue}if(side>0&&lo<-575&&z>-705){z=-706;continue}const h=r()<.24?46+r()*70:12+r()*24;add(x0+side*12,z-w/2,24,w-.6,h,2);this.row.push([side,x0,lo+.3,z-.3,B[B.length-4],B[B.length-3]]);if(h>40&&r()<.7)add(x0+side*13,z-w/2,17,w*.62,h+8+r()*24,1);z=lo}
   const near=(x,z,a,b,q)=>Math.hypot(x-a,z-b)<q;
   for(let i=-21;i<=21;i++)for(let j=-21;j<=21;j++){const bx=13+i*125,bz=-78+j*125;if(Math.hypot(i,j)>21)continue;const nx=2+(r()*2|0),nz=2+(r()*2|0);for(let a=0;a<nx;a++)for(let b=0;b<nz;b++){if(r()<.1)continue;const cw=103/nx,cd=103/nz,x=bx+11+cw*(a+.5),z=bz+11+cd*(b+.5);if(Math.abs(x-13)<52+cw/2-20&&z<440&&z>-900)continue;if(near(x,z,82,-640,105)||near(x,z,110,1450,85))continue;
     const cor=Math.exp(-Math.abs(x-13)/330);let h=7+r()*r()*13;let st=0;if(r()<cor*.55){h=28+Math.pow(r(),1.8)*165;st=r()<.65?1:0}else if(r()<.03){h=30+r()*40;st=1}add(x,z,cw*(.62+r()*.26),cd*(.62+r()*.26),h,st,st&&r()<.2?.25:0)}}

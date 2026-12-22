@@ -125,7 +125,14 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 /*__PURE__*/
 </script>
 <script>
+/*__BOOT__*/
+</script>
+<script type="text/plain" id="app">
 /*__JS__*/
+</script>
+<script>
+// نعرض شاشة البداية أولًا، ثم نشغّل بقية الكود، حتى لا يرى أحد صفحة فارغة على جهاز بطيء
+{let on=false;const go=()=>{if(on)return;on=true;const s=document.createElement('script');s.textContent=document.getElementById('app').textContent;document.body.append(s)};requestAnimationFrame(()=>setTimeout(go,0));setTimeout(go,500)}
 </script>
 </body>
 </html>

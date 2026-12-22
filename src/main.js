@@ -8,6 +8,8 @@ const PATH=[[0,21.12],[6,20.7],[11,17.2],[14,13.4],[20,12.2],[22,9.5],[23.8,8.67
 const hermite=(K,x,j)=>{const n=K.length,up=K[0][0]<K[n-1][0];let i=0;while(i<n-2&&(up?x>K[i+1][0]:x<K[i+1][0]))i++;const s=a=>{if(a<=0||a>=n-1)return 0;const d0=(K[a][j]-K[a-1][j])/(K[a][0]-K[a-1][0]),d1=(K[a+1][j]-K[a][j])/(K[a+1][0]-K[a][0]);return d0*d1<=0?0:2*d0*d1/(d0+d1)};
  const h=K[i+1][0]-K[i][0],t=clamp((x-K[i][0])/h),t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*K[i][j]+(t3-2*t2+t)*h*s(i)+(-2*t3+3*t2)*K[i+1][j]+(t3-t2)*h*s(i+1)};
 const camDir=L=>dirOf(hermite(KEYS,L,1)*RAD,hermite(KEYS,L,2)*RAD);
+// في الشارع: تقترب الكاميرا بدل أن تدخل المباني
+const camPull=(L,d,D)=>{const x=Math.abs(d[0]*D),lim=d[0]<0?6.2:31.5;return L<2.9&&L>-.5&&x>lim?lerp(1,lim/x,(1-sstep(2.2,2.9,L))*(1-sstep(40,75,d[1]*D))):1};
 Space.moonDir=(()=>{const d=camDir(8.605),r=V.norm(V.cross([0,1,0],d));return V.norm(V.add(d,V.add(V.mul(r,.026),V.mul(V.cross(d,r),.009))))})();
 const STAGES=[
  {n:'المجرة',L:21.12,a:22,b:19.4,t:'درب التبانة',p:'قرص من النجوم عرضه نحو 100 ألف سنة ضوئية، وفيه أكثر من 100 مليار نجم. الشمس واحدة منها.'},
@@ -28,8 +30,7 @@ function frameState(L){const D=Math.pow(10,L),W=POST.w,H=POST.h;
  const wob=(L>2||L<-2.6?1:.25)*(1-band(L,9.1,8.8,8.5,8.2));const yaw=(hermite(KEYS,L,1)+Math.sin(ST.T*.13)*2.2*wob)*RAD+ST.yaw;let pit=(hermite(KEYS,L,2)+Math.sin(ST.T*.17+1)*1.1*wob)*RAD+ST.pit;
  const lo=L>14||L<-2.4?-1.45:L>8?-1.2:L>5?.25:lerp(.02,.2,sstep(2,5,L)),hi=1.5;pit=clamp(pit,lo,hi);
  const d=dirOf(yaw,pit),F=V.mul(d,-1),Rn=V.norm([Math.cos(yaw),0,-Math.sin(yaw)]),Un=V.cross(d,Rn);
- // في الشارع: تقترب الكاميرا بدل أن تدخل المباني
- let near_=1;if(L<2.9&&L>-.5){const x=Math.abs(d[0]*D),lim=d[0]<0?6.2:31.5;if(x>lim)near_=lerp(1,lim/x,(1-sstep(2.2,2.9,L))*(1-sstep(40,75,d[1]*D)))}
+ const near_=camPull(L,d,D);
  const asp=W/H,tan=.4142*(asp<1?Math.min(1.55,1/Math.pow(asp,.75)):1);
  const si=Space.sunInfo(D,L);let pan=[0,0,0];const g=sstep(19.4,20.95,L);if(g>0)pan=V.mul(Space.galOff(D),g);const s=sstep(11.4,12.7,L)*(1-sstep(15,17,L));if(s>0)pan=V.add(pan,V.mul(si.pos,s));
  const eb=band(L,8.7,7.9,6.95,6.2);if(eb>0)pan=V.add(pan,[0,-Math.min(RE/D,.6)*.72*eb,0]);const hnd=band(L,.55,-.1,-.75,-1.5);if(hnd>0)pan=V.add(pan,V.mul([-.022,-.062,0],hnd/D));const stp=band(L,1.6,.9,.45,.0);pan=V.add(pan,V.mul([.16,-.12,0],stp/D));
