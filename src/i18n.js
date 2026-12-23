@@ -25,7 +25,7 @@ const EN={
  'جزيء DNA':'The DNA molecule','عرضه 2 نانومتر فقط. ولو فُردت خيوط خلية واحدة لبلغ طولها نحو مترين.':'Only 2 nanometers wide. Stretched out, the strands in a single cell would reach about 2 meters.',
  'ذرة كربون':'A carbon atom','6 إلكترونات لا تدور كالكواكب، بل تنتشر كسحابة من الاحتمالات.':'Its 6 electrons do not orbit like planets. They spread out as a cloud of probability.',
  'داخل الذرة':'Inside the atom','النواة تشغل أقل من جزء من تريليون من حجم الذرة. كل هذا فراغ تقريبًا.':'The nucleus fills less than a trillionth of the atom’s volume. Nearly all of this is empty space.',
- 'أنت من غبار النجوم':'You are made of stardust','6 بروتونات و6 نيوترونات، صُنعت في قلب نجم قبل أن تولد الشمس.':'6 protons and 6 neutrons, forged in the heart of a star before the Sun was born.',
+ 'كل هذا في طرف إصبعك':'All of this, in your fingertip','6 بروتونات و6 نيوترونات. والكربون نحو 18% من وزن جسمك.':'6 protons and 6 neutrons. Carbon makes up about 18% of your body’s weight.',
  // تسميات داخل المشهد
  'برج المملكة':'Kingdom Centre','برج الفيصلية':'Al Faisaliah Tower','المركز المالي':'Financial District','خلية دم بيضاء':'White blood cell','DNA ملفوف حول بروتين الهستون':'DNA wrapped around histone proteins','ذرة الكربون':'Carbon atom',
  // الوحدات

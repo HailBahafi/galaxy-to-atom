@@ -23,7 +23,7 @@ const STAGES=[
  {n:'DNA',L:-8.2,a:-6.2,b:-8.85,t:'جزيء DNA',p:'عرضه 2 نانومتر فقط. ولو فُردت خيوط خلية واحدة لبلغ طولها نحو مترين.'},
  {n:'الذرة',L:-9.3,a:-9.05,b:-11,t:'ذرة كربون',p:'6 إلكترونات لا تدور كالكواكب، بل تنتشر كسحابة من الاحتمالات.'},
  {L:0,a:-11.5,b:-13.2,t:'داخل الذرة',p:'النواة تشغل أقل من جزء من تريليون من حجم الذرة. كل هذا فراغ تقريبًا.'},
- {n:'النواة',L:-14.05,a:-13.6,b:-15,t:'أنت من غبار النجوم',p:'6 بروتونات و6 نيوترونات، صُنعت في قلب نجم قبل أن تولد الشمس.'}];
+ {n:'النواة',L:-14.05,a:-13.6,b:-15,t:'كل هذا في طرف إصبعك',p:'6 بروتونات و6 نيوترونات. والكربون نحو 18% من وزن جسمك.'}];
 const ST={L:LMAX,Lt:LMAX,v:0,S:0,T:0,yaw:0,pit:0,yt:0,pt:0,spd:1,auto:null,ready:false,ph:0,warm:[],started:false,q:1,ms:4,idle:0,fade:0,go:1,gated:false,up:1,side:1};
 const FX={aa:1,sharp:.3,dof:0,aperture:1,focus:1,zoom:0,bloom:.6,exp:1,vig:.55,tint:[1,1,1],fadeIn:1};
 function frameState(L){const D=Math.pow(10,L),W=POST.w,H=POST.h;
@@ -58,10 +58,12 @@ let capI=-1,capT=0,lastNum='';const rb=[];
 function buildUI(){const r=$('rule');STAGES.forEach((s,i)=>{if(!s.n)return;const b=document.createElement('button');b.type='button';b.innerHTML=`<i></i><span data-t="${s.n}">${tr(s.n)}</span>`;b.style.top=yOf(s.L)+'%';b.onclick=()=>{stopAuto();flyTo(s.L)};r.append(b);rb.push([b,s])})}
 const yOf=L=>(LMAX-L)/(LMAX-LMIN)*100;
 const labEl={};
+// العنوان الطويل يصغر قليلًا على الجوال الضيق بدل أن ينكسر على سطرين
+const fitTitle=()=>{const h=$('ct');h.style.fontSize='';const k=innerWidth<761?h.clientWidth/h.scrollWidth:1;if(k<1)h.style.fontSize=(parseFloat(getComputedStyle(h).fontSize)*k*.99).toFixed(1)+'px'};
 function ui(c){const L=c.L;$('pt').style.top=yOf(L)+'%';const w=2*c.tan*Math.max(1,Math.min(c.asp,1.9))*c.D;const[n,u]=fmt(w);const s=n+u;if(s!==lastNum){lastNum=s;$('num').innerHTML=`<b>${n}</b> ${tr(u)}`;$('exp').innerHTML=`10<sup>${(''+Math.round(Math.log10(w))).replace('-','−')}</sup> m`}
  let k=STAGES.findIndex(s=>L<=s.a&&L>=s.b);if(!ST.started)k=-1;if(Math.abs(ST.v)>3.2&&!ST.auto)k=-1;if(ST.auto&&ST.auto.back)k=-1;
  if(k!==capI){if(!$('cap').classList.contains('h')){$('cap').classList.add('h');capT=ST.T+.45}capI=k}
- else if(k>=0&&$('cap').classList.contains('h')&&ST.T>capT){$('ct').textContent=tr(STAGES[k].t);$('cp').textContent=tr(STAGES[k].p);$('cap').classList.remove('h')}
+ else if(k>=0&&$('cap').classList.contains('h')&&ST.T>capT){$('ct').textContent=tr(STAGES[k].t);$('cp').textContent=tr(STAGES[k].p);fitTitle();$('cap').classList.remove('h')}
  let best=null,bd=9;for(const[b,s]of rb){const d=(L<=s.a&&L>=s.b)?0:Math.min(Math.abs(L-s.a),Math.abs(L-s.b))+.5;if(d<bd){bd=d;best=b}}for(const[b]of rb)b.classList.toggle('on',b===best);
  const seen=new Set();const X=innerWidth,Y=innerHeight;for(const[key,txt,p,a,me]of c.labels){if(a<.02)continue;const v=c.vp,x=v[0]*p[0]+v[4]*p[1]+v[8]*p[2]+v[12],y=v[1]*p[0]+v[5]*p[1]+v[9]*p[2]+v[13],w=v[3]*p[0]+v[7]*p[1]+v[11]*p[2]+v[15];if(w<=0)continue;const sx=(x/w*.5+.5)*X,sy=(.5-y/w*.5)*Y;const rl=LANG==='en';if(sx<(rl?40:70)||sx>X-(rl?70:40)||sy<70||sy>Y-60||(X<761&&sy>Y-300))continue;
   let e=labEl[key];if(!e){e=labEl[key]=document.createElement('span');e.textContent=tr(txt);if(me)e.className='me';$('labs').append(e)}seen.add(key);e.style.transform=`translate(${sx.toFixed(1)}px,${(sy+20).toFixed(1)}px) translateX(-50%)`;e.style.opacity=a.toFixed(2)}
@@ -105,7 +107,7 @@ function input(){const act=()=>{ST.idle=0};const manual=()=>{act();$('hint').cla
  $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
  $('snd').onclick=()=>{const A=have('Sound');if(!A)return;const m=A.toggle();$('wav').style.display=m?'none':'';aria($('snd'),m?'تشغيل الصوت':'كتم الصوت')};
  const begin=a=>{ST.started=true;$('intro').classList.add('go');setTimeout(()=>$('intro').hidden=true,1200);have('Sound')?.start();canvas.focus({preventScroll:true});if(a){ST.auto={t:0,back:false};say($('auto'),'إيقاف')}};$('go').onclick=()=>begin(true);$('free').onclick=()=>{begin(false);const h=$('hint');say(h,matchMedia('(pointer:coarse)').matches?'اسحب بإصبعك للأعلى للدخول، أو قرّب بإصبعين':'حرّك عجلة الفأرة للدخول، واسحب لتدور حول المشهد');h.hidden=false;setTimeout(()=>h.classList.add('in'),900)};
- addEventListener('resize',size);addEventListener('mousemove',act);document.addEventListener('visibilitychange',()=>have('Sound')?.hide(document.hidden));
+ addEventListener('resize',size);addEventListener('resize',fitTitle);addEventListener('mousemove',act);document.addEventListener('visibilitychange',()=>have('Sound')?.hide(document.hidden));
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();let n=9;try{n=+sessionStorage.g2a||0;sessionStorage.g2a=n+1}catch{}n<2?location.reload():document.body.classList.add('nogl')})}
 // ---------- التحميل ----------
 const wait=()=>new Promise(r=>document.hidden?setTimeout(r,0):requestAnimationFrame(()=>setTimeout(r,0)));
